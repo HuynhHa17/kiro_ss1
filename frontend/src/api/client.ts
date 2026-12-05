@@ -31,6 +31,7 @@ export interface OrderLine {
 export interface Order {
   id: number
   order_code: string
+  user_id: number | null
   customer_name: string
   customer_phone: string
   customer_email: string
@@ -71,6 +72,24 @@ export const fetchImages = () => api.get<string[]>('/images').then((r) => r.data
 export const fetchOrders = () => api.get<Order[]>('/orders').then((r) => r.data)
 export const fetchOrderByCode = (code: string) => api.get<Order>(`/orders/code/${encodeURIComponent(code)}`).then((r) => r.data)
 export const fetchOverview = () => api.get<Overview>('/admin/overview').then((r) => r.data)
+export const fetchMyOrders = () => api.get<Order[]>('/me/orders').then((r) => r.data)
+
+// ── Accounts ──
+export type Role = 'user' | 'admin'
+
+export interface User {
+  id: number
+  email: string
+  name: string
+  role: Role
+}
+
+/** The signed-in account, or null for a guest. */
+export const fetchMe = () => api.get<User | null>('/auth/me').then((r) => r.data ?? null)
+export const login = (body: { email: string; password: string }) => api.post<User>('/auth/login', body).then((r) => r.data)
+export const register = (body: { name: string; email: string; password: string }) =>
+  api.post<User>('/auth/register', body).then((r) => r.data)
+export const logout = () => api.post('/auth/logout')
 
 export function errorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (isAxiosError(err)) {
