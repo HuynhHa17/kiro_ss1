@@ -1,15 +1,14 @@
 import os
 from pathlib import Path
-from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, Float, Text, DateTime, func
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, Float, Text, DateTime, ForeignKey
 
-DB_PATH = Path(__file__).parent.parent / "data" / "shop.db"
-DB_PATH.parent.mkdir(exist_ok=True)
+# Override with SHOP_DB_PATH (e.g. for e2e runs) to keep the dev database untouched.
+DB_PATH = Path(os.environ.get("SHOP_DB_PATH") or Path(__file__).parent.parent / "data" / "shop.db")
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     f"sqlite:///{DB_PATH}",
     connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
 )
 
 metadata = MetaData()
@@ -40,20 +39,16 @@ orders = Table(
     Column("shipping_fee", Float, nullable=False, default=30000),
     Column("total", Float, nullable=False),
     Column("status", String(20), nullable=False, default="New"),
-    Column("created_at", DateTime, server_default=func.now()),
+    Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
 order_items = Table(
     "order_items",
     metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("order_id", Integer, nullable=False),
+    Column("order_id", Integer, ForeignKey("orders.id"), nullable=False),
     Column("product_id", Integer, nullable=False),
     Column("product_name", String(255), nullable=False),
     Column("unit_price", Float, nullable=False),
     Column("quantity", Integer, nullable=False),
 )
-
-
-def create_tables():
-    metadata.create_all(engine)

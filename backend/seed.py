@@ -1,29 +1,23 @@
-"""Reset database to seed data."""
-import json
-from pathlib import Path
+"""Reset the database to the seed data: clears all orders and restores the 10 sample products."""
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from app.database import engine, products, orders, order_items, metadata, create_tables
+from app import database as db  # noqa: E402
+from app.main import load_seed_data  # noqa: E402
 
-SEED_PATH = Path(__file__).parent.parent / "seed" / "seed-products.json"
 
-
-def run_seed():
-    create_tables()
-    with engine.connect() as conn:
-        conn.execute(order_items.delete())
-        conn.execute(orders.delete())
-        conn.execute(products.delete())
-        conn.commit()
-
-        data = json.loads(SEED_PATH.read_text(encoding="utf-8"))
-        conn.execute(products.insert(), data)
-        conn.commit()
-
-    print(f"Seeded {len(data)} products. Orders cleared.")
+def run_seed(engine=None) -> int:
+    engine = engine or db.engine
+    db.metadata.drop_all(engine)
+    db.metadata.create_all(engine)
+    data = load_seed_data()
+    with engine.begin() as conn:
+        conn.execute(db.products.insert(), data)
+    return len(data)
 
 
 if __name__ == "__main__":
-    run_seed()
+    n = run_seed()
+    print(f"Seeded {n} products into {db.DB_PATH}. Orders cleared.")
