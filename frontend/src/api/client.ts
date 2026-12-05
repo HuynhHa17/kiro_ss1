@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { isAxiosError } from 'axios'
+import type { OrderStatus } from '../lib/catalog'
 
 const api = axios.create({ baseURL: '/api' })
 
@@ -12,12 +13,18 @@ export interface Product {
   battery: number
   price: number
   stock: number
-  description?: string
-  photo?: string
+  description?: string | null
+  photo?: string | null
 }
 
-export interface OrderItem {
+export type ProductInput = Omit<Product, 'id'>
+
+export interface OrderLine {
+  id: number
+  order_id: number
   product_id: number
+  product_name: string
+  unit_price: number
   quantity: number
 }
 
@@ -29,34 +36,48 @@ export interface Order {
   customer_email: string
   customer_address: string
   shipping_fee: number
+  subtotal: number
   total: number
-  status: string
+  status: OrderStatus
   created_at: string
-  items: {
-    id: number
-    order_id: number
-    product_id: number
-    product_name: string
-    unit_price: number
-    quantity: number
-  }[]
+  items: OrderLine[]
 }
 
-export const GRADE_LABELS: Record<string, string> = {
-  A: 'Like new',
-  B: 'Light wear',
-  C: 'Visible wear',
-  Parts: 'For parts',
+export interface Overview {
+  revenue: number
+  order_count: number
+  orders_by_status: Partial<Record<OrderStatus, number>>
+  low_stock_products: Product[]
 }
 
-export const GRADE_COLORS: Record<string, string> = {
-  A: '#22c55e',
-  B: '#3b82f6',
-  C: '#f59e0b',
-  Parts: '#ef4444',
+export interface ProductFilters {
+  search?: string
+  category?: string
+  grade?: string
+  sort?: string
 }
 
-export const SHIPPING_FEE = 30000
+export const imageUrl = (photo?: string | null) => (photo ? `/images/${encodeURIComponent(photo)}` : null)
 
-export const formatPrice = (n: number) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n)
+export const fetchProducts = (f: ProductFilters = {}) =>
+  api
+    .get<Product[]>('/products', {
+      params: Object.fromEntries(Object.entries(f).filter(([, v]) => v)),
+    })
+    .then((r) => r.data)
+
+export const fetchProduct = (id: number | string) => api.get<Product>(`/products/${id}`).then((r) => r.data)
+export const fetchImages = () => api.get<string[]>('/images').then((r) => r.data)
+export const fetchOrders = () => api.get<Order[]>('/orders').then((r) => r.data)
+export const fetchOrderByCode = (code: string) => api.get<Order>(`/orders/code/${encodeURIComponent(code)}`).then((r) => r.data)
+export const fetchOverview = () => api.get<Overview>('/admin/overview').then((r) => r.data)
+
+export function errorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (isAxiosError(err)) {
+    const detail = err.response?.data?.detail
+    if (typeof detail === 'string') return detail
+    if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg)
+    if (!err.response) return 'Cannot reach the server. Is `npm run dev` running?'
+  }
+  return fallback
+}

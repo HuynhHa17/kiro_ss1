@@ -5,8 +5,16 @@
   "workspaces": ["frontend"],
   "scripts": {
     "postinstall": "uv sync --project backend",
-    "dev": "npm run dev --workspace=frontend & uv run --project backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run --project backend uvicorn app.main:app --app-dir backend --reload --reload-dir backend/app --host 127.0.0.1 --port 8000",
+    "dev:web": "npm run dev --workspace=frontend",
     "seed": "uv run --project backend python backend/seed.py",
-    "test": "npm run test --workspace=frontend && uv run --project backend pytest backend/tests -v"
+    "test": "npm run test --workspace=frontend && npm run test:api",
+    "test:api": "uv run --project backend pytest backend/tests -q",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "concurrently": "^9.1.2"
   }
 }

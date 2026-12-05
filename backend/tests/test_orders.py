@@ -96,6 +96,10 @@ def test_order_detail_and_status_flow(client, place_order):
     assert detail["items"][0]["product_name"] == "iPhone Test"
     assert detail["customer_email"] == "a@example.com"
 
+    code = detail["order_code"]
+    assert client.get(f"/api/orders/code/{code}").json()["id"] == oid
+    assert client.get("/api/orders/code/TO-NOPE").status_code == 404
+
     assert client.patch(f"/api/orders/{oid}/status", json={"status": "Shipping"}).json()["status"] == "Shipping"
     assert client.patch(f"/api/orders/{oid}/status", json={"status": "Completed"}).json()["status"] == "Completed"
 

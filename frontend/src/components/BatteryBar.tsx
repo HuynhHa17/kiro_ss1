@@ -1,14 +1,24 @@
-export default function BatteryBar({ pct }: { pct: number }) {
-  const color = pct >= 80 ? '#22c55e' : pct >= 50 ? '#f59e0b' : '#ef4444'
+export function batteryTone(pct: number) {
+  if (pct >= 80) return 'var(--ok)'
+  if (pct >= 50) return 'var(--warn)'
+  return 'var(--danger)'
+}
+
+export default function BatteryBar({ pct, large = false }: { pct: number; large?: boolean }) {
+  const value = Math.max(0, Math.min(100, Math.round(pct)))
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{
-        width: 48, height: 12, border: '1px solid #ccc', borderRadius: 3,
-        overflow: 'hidden', background: '#eee',
-      }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: color }} />
-      </div>
-      <span style={{ fontSize: 13, color: '#555' }}>{pct}%</span>
-    </div>
+    <span
+      className={`battery${large ? ' lg' : ''}`}
+      role="meter"
+      aria-label="Battery health"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <span className="battery-shell">
+        <span className="battery-fill" style={{ display: 'block', width: `${value}%`, background: batteryTone(value) }} />
+      </span>
+      <span>{value}%</span>
+    </span>
   )
 }

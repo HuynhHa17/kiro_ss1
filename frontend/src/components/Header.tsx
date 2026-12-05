@@ -1,31 +1,26 @@
-import { Link } from 'react-router-dom'
-import { useCartStore } from '../store/cart'
+import { Link, NavLink } from 'react-router-dom'
+import { selectCount, useCartStore } from '../store/cart'
+import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
-  const count = useCartStore((s) => s.totalCount())()
+  const count = useCartStore(selectCount)
 
   return (
-    <header style={{
-      background: '#04232E', color: '#fff', padding: '0 24px',
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      height: 56, position: 'sticky', top: 0, zIndex: 100,
-    }}>
-      <Link to="/" style={{ color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 20 }}>
-        Take Ownership
-      </Link>
-      <nav style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-        <Link to="/" style={{ color: '#ccc', textDecoration: 'none' }}>Store</Link>
-        <Link to="/admin" style={{ color: '#ccc', textDecoration: 'none' }}>Admin</Link>
-        <Link to="/cart" style={{
-          color: '#fff', textDecoration: 'none', background: '#1a4a5e',
-          padding: '6px 14px', borderRadius: 6, fontWeight: 600,
-        }}>
-          🛒 Cart {count > 0 && <span style={{
-            background: '#ef4444', borderRadius: '50%',
-            padding: '2px 7px', fontSize: 12, marginLeft: 4,
-          }}>{count}</span>}
+    <header className="site-header">
+      <div className="inner">
+        <Link to="/" className="logo">
+          <span className="logo-mark" aria-hidden />
+          Take Ownership
         </Link>
-      </nav>
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end>Store</NavLink>
+          <NavLink to="/admin">Admin</NavLink>
+          <NavLink to="/cart" className="cart-link" aria-label={`Cart, ${count} items`}>
+            Cart <span className="cart-count" data-testid="cart-count">{count}</span>
+          </NavLink>
+          <ThemeToggle />
+        </nav>
+      </div>
     </header>
   )
 }

@@ -1,33 +1,52 @@
-import { useLocation, Link } from 'react-router-dom'
-import { formatPrice } from '../api/client'
+import { Link, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { fetchOrderByCode } from '../api/client'
+import { formatPrice } from '../lib/pricing'
+import { StatusBadge } from '../components/Badges'
 
 export default function Confirmation() {
-  const { state } = useLocation()
+  const { code = '' } = useParams()
+  const { data: order, isLoading, isError } = useQuery({
+    queryKey: ['orders', 'code', code],
+    queryFn: () => fetchOrderByCode(code),
+    retry: false,
+  })
 
-  if (!state?.order_code) {
-    return <div style={{ padding: 48, textAlign: 'center' }}>
-      <p>Không tìm thấy đơn hàng.</p>
-      <Link to="/">← Về trang chủ</Link>
-    </div>
+  if (isLoading) return <div className="container narrow"><p className="muted">Loading your order…</p></div>
+  if (isError || !order) {
+    return (
+      <div className="container narrow">
+        <div className="card empty">
+          <p className="muted">We could not find order {code}.</p>
+          <Link className="btn" to="/">Back to store</Link>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div style={{ padding: 48, textAlign: 'center', maxWidth: 480, margin: '0 auto' }}>
-      <div style={{ fontSize: 64, marginBottom: 16 }}>✅</div>
-      <h1 style={{ color: '#22c55e', marginBottom: 8 }}>Đặt hàng thành công!</h1>
-      <p style={{ color: '#555', marginBottom: 20 }}>Chúng tôi sẽ liên hệ bạn sớm nhất để xác nhận đơn hàng.</p>
-      <div style={{ background: '#fff', borderRadius: 10, padding: 20, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', marginBottom: 24 }}>
-        <div style={{ color: '#888', marginBottom: 4 }}>Mã đơn hàng</div>
-        <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: 2, color: '#04232E' }}>{state.order_code}</div>
-        <div style={{ marginTop: 12, color: '#888' }}>Tổng thanh toán</div>
-        <div style={{ fontSize: 20, fontWeight: 600 }}>{formatPrice(state.total)}</div>
+    <div className="container narrow">
+      <div className="card stack" style={{ textAlign: 'center', gap: 18 }}>
+        <div className="check" aria-hidden>✓</div>
+        <h1>Thank you, your order is placed</h1>
+        <p className="muted">We will contact {order.customer_name} at {order.customer_phone} to confirm delivery.</p>
+        <div className="tile">
+          <div className="muted small" style={{ fontWeight: 600 }}>Order code</div>
+          <div className="confirm-code" data-testid="order-code">{order.order_code}</div>
+          <div style={{ marginTop: 6 }}><StatusBadge status={order.status} /></div>
+        </div>
+        <div className="list" style={{ textAlign: 'left', gap: 8 }}>
+          {order.items.map((i) => (
+            <div className="spread" key={i.id}>
+              <span>{i.quantity} × {i.product_name}</span>
+              <span>{formatPrice(i.unit_price * i.quantity)}</span>
+            </div>
+          ))}
+          <div className="spread muted"><span>Shipping</span><span>{formatPrice(order.shipping_fee)}</span></div>
+          <div className="spread total tile" style={{ fontWeight: 800 }}><span>Total</span><span>{formatPrice(order.total)}</span></div>
+        </div>
+        <Link className="btn" to="/">Continue shopping</Link>
       </div>
-      <Link to="/" style={{
-        display: 'inline-block', background: '#04232E', color: '#fff',
-        textDecoration: 'none', borderRadius: 8, padding: '12px 28px', fontWeight: 600,
-      }}>
-        ← Tiếp tục mua hàng
-      </Link>
     </div>
   )
 }

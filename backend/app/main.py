@@ -206,6 +206,15 @@ def list_orders():
         return [_order_with_items(conn, o) for o in rows]
 
 
+@app.get("/api/orders/code/{order_code}")
+def get_order_by_code(order_code: str):
+    with engine().connect() as conn:
+        o = conn.execute(select(orders).where(orders.c.order_code == order_code)).mappings().first()
+        if not o:
+            raise HTTPException(status_code=404, detail="Order not found")
+        return _order_with_items(conn, o)
+
+
 @app.get("/api/orders/{order_id}")
 def get_order(order_id: int):
     with engine().connect() as conn:

@@ -1,77 +1,99 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import api, { Product, formatPrice } from '../api/client'
+import { fetchProduct } from '../api/client'
 import { useCartStore } from '../store/cart'
-import GradeBadge from '../components/GradeBadge'
+import { GradeBadge, SoldOutBadge } from '../components/Badges'
 import BatteryBar from '../components/BatteryBar'
+import ProductImage from '../components/ProductImage'
+import QtyInput from '../components/QtyInput'
+import { gradeInfo } from '../lib/catalog'
+import { formatPrice } from '../lib/pricing'
+import { isSoldOut, remainingToAdd } from '../lib/stock'
 
 export default function ProductDetail() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
+  const { id = '' } = useParams()
   const addItem = useCartStore((s) => s.addItem)
+  const inCart = useCartStore((s) => s.items.find((i) => String(i.product.id) === id)?.quantity ?? 0)
   const [qty, setQty] = useState(1)
-  const [added, setAdded] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
 
-  const { data: product, isLoading } = useQuery<Product>({
-    queryKey: ['product', id],
-    queryFn: () => api.get(`/products/${id}`).then((r) => r.data),
+  const { data: product, isLoading, isError } = useQuery({
+    queryKey: ['products', 'detail', id],
+    queryFn: () => fetchProduct(id),
+    retry: false,
   })
 
-  if (isLoading) return <div style={{ padding: 24 }}>Loading...</div>
-  if (!product) return <div style={{ padding: 24 }}>Không tìm thấy sản phẩm.</div>
+  if (isLoading) return <div className="container"><p className="muted">Loading…</p></div>
+  if (isError || !product) {
+    return (
+      <div className="container narrow">
+        <div className="card empty">
+          <p className="muted">This device could not be found.</p>
+          <Link className="btn" to="/">Back to store</Link>
+        </div>
+      </div>
+    )
+  }
+
+  const soldOut = isSoldOut(product.stock)
+  const canAdd = remainingToAdd(product.stock, inCart)
+  const grade = gradeInfo(product.grade)
+  const effectiveQty = Math.min(qty, Math.max(canAdd, 1))
 
   const handleAdd = () => {
-    addItem(product, qty)
-    setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
+    const added = addItem(product, effectiveQty)
+    setMessage(added > 0 ? `Added ${added} to your cart.` : 'You already have all available units in your cart.')
+    setQty(1)
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 900, margin: '0 auto' }}>
-      <button onClick={() => navigate(-1)} style={{ marginBottom: 16, background: 'none', border: 'none', cursor: 'pointer', color: '#3b82f6', fontSize: 15 }}>
-        ← Quay lại
-      </button>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, background: '#fff', borderRadius: 10, padding: 28, boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-        <div style={{ background: '#F0F4F5', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 280 }}>
-          {product.photo
-            ? <img src={`/images/${product.photo}`} alt={product.name} style={{ maxHeight: 280, maxWidth: '100%', objectFit: 'contain' }} />
-            : <span style={{ fontSize: 80 }}>📱</span>}
+    <div className="container">
+      <Link to="/" className="muted small" style={{ textDecoration: 'none', fontWeight: 600 }}>← All devices</Link>
+      <div className="detail" style={{ marginTop: 14 }}>
+        <div className="photo">
+          <ProductImage photo={product.photo} alt={product.name} />
         </div>
-        <div>
-          <h1 style={{ fontSize: 22, marginBottom: 12 }}>{product.name}</h1>
-          <div style={{ marginBottom: 10 }}><GradeBadge grade={product.grade} /></div>
-          <div style={{ marginBottom: 10 }}><BatteryBar pct={product.battery} /></div>
-          <p style={{ color: '#555', marginBottom: 16, lineHeight: 1.6 }}>{product.description}</p>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#04232E', marginBottom: 8 }}>{formatPrice(product.price)}</div>
-          <div style={{ color: '#888', marginBottom: 16, fontSize: 14 }}>
-            {product.stock > 0 ? `Còn ${product.stock} chiếc` : <span style={{ color: '#ef4444', fontWeight: 600 }}>Sold out</span>}
+
+        <div className="card stack" style={{ gap: 18 }}>
+          <div className="stack" style={{ gap: 10 }}>
+            <span className="muted small" style={{ fontWeight: 600 }}>{product.category}</span>
+            <h1>{product.name}</h1>
+            <div className="row">
+              <GradeBadge grade={product.grade} />
+              {soldOut && <SoldOutBadge />}
+            </div>
           </div>
 
-          {product.stock > 0 && (
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
-              <label style={{ fontSize: 14 }}>Số lượng:</label>
-              <input
-                type="number" min={1} max={product.stock} value={qty}
-                onChange={(e) => setQty(Math.max(1, Math.min(product.stock, +e.target.value)))}
-                style={{ width: 60, padding: '6px 8px', borderRadius: 6, border: '1px solid #ccc', textAlign: 'center' }}
-              />
+          <div className="price">{formatPrice(product.price)}</div>
+
+          <div className="specs">
+            <div className="tile stack" style={{ gap: 6 }}>
+              <span className="muted small" style={{ fontWeight: 600 }}>Battery health</span>
+              <BatteryBar pct={product.battery} large />
+            </div>
+            <div className="tile stack" style={{ gap: 6 }}>
+              <span className="muted small" style={{ fontWeight: 600 }}>In stock</span>
+              <strong data-testid="stock">{soldOut ? 'Sold out' : `${product.stock} available`}</strong>
+            </div>
+            <div className="tile stack" style={{ gap: 4, gridColumn: '1 / -1' }}>
+              <span className="muted small" style={{ fontWeight: 600 }}>Grade {product.grade} — {grade.label}</span>
+              <span className="small">{grade.meaning}</span>
+            </div>
+          </div>
+
+          {product.description && <p className="muted">{product.description}</p>}
+
+          {!soldOut && (
+            <div className="row">
+              <QtyInput value={effectiveQty} max={Math.max(canAdd, 1)} onChange={setQty} />
+              <button className="btn accent" onClick={handleAdd} disabled={canAdd === 0}>
+                Add to cart
+              </button>
             </div>
           )}
-
-          <button
-            disabled={product.stock === 0}
-            onClick={handleAdd}
-            style={{
-              background: added ? '#22c55e' : '#04232E', color: '#fff',
-              border: 'none', borderRadius: 8, padding: '12px 28px',
-              fontSize: 15, fontWeight: 600, cursor: product.stock === 0 ? 'not-allowed' : 'pointer',
-              opacity: product.stock === 0 ? 0.5 : 1,
-              transition: 'background 0.2s',
-            }}
-          >
-            {added ? '✓ Đã thêm vào giỏ' : 'Thêm vào giỏ hàng'}
-          </button>
+          {inCart > 0 && <p className="small muted">{inCart} in your cart · <Link to="/cart">View cart</Link></p>}
+          {message && <p className="small" role="status" style={{ fontWeight: 600 }}>{message}</p>}
         </div>
       </div>
     </div>
