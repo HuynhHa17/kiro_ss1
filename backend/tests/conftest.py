@@ -9,7 +9,10 @@ from sqlalchemy.pool import StaticPool
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app import database as db  # noqa: E402
+from app.auth import ensure_admin, login_limiter  # noqa: E402
 from app.main import app  # noqa: E402
+
+ADMIN = {"email": "admin@test.vn", "password": "admin-pass-123"}
 
 PRODUCTS = [
     {"id": 1, "name": "iPhone Test", "category": "Phone", "grade": "A",
@@ -21,18 +24,42 @@ PRODUCTS = [
 
 @pytest.fixture(autouse=True)
 def test_engine(monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAIL", ADMIN["email"])
+    monkeypatch.setenv("ADMIN_PASSWORD", ADMIN["password"])
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     monkeypatch.setattr(db, "engine", engine)
-    db.metadata.create_all(engine)
+    db.migrate(engine)
     with engine.begin() as conn:
         conn.execute(db.products.insert(), PRODUCTS)
+        ensure_admin(conn)
+    login_limiter.reset()
     yield engine
     engine.dispose()
 
 
 @pytest.fixture
-def client():
+def guest():
+    """A browser with no account."""
     return TestClient(app)
+
+
+@pytest.fixture
+def client():
+    """Signed in as admin: the store and admin endpoints the older tests exercise."""
+    c = TestClient(app)
+    assert c.post("/api/auth/login", json=ADMIN).status_code == 200
+    return c
+
+
+@pytest.fixture
+def make_user():
+    """Register a customer account and return a client signed in as it."""
+    def _make(email="user@example.com", password="user-pass-123", name="Khach Hang"):
+        c = TestClient(app)
+        r = c.post("/api/auth/register", json={"name": name, "email": email, "password": password})
+        assert r.status_code == 201, r.text
+        return c
+    return _make
 
 
 @pytest.fixture

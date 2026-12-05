@@ -39,17 +39,20 @@ class ProductUpdate(BaseModel):
     _photo = field_validator("photo", mode="before")(_blank_to_none)
 
 
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
 class OrderItem(BaseModel):
     product_id: int
-    quantity: int = Field(gt=0)
+    quantity: int = Field(gt=0, le=100)
 
 
 class OrderCreate(BaseModel):
-    customer_name: str = Field(min_length=1)
+    customer_name: str = Field(min_length=1, max_length=255)
     customer_phone: str = Field(min_length=1, max_length=20)
-    customer_email: str = Field(min_length=3, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-    customer_address: str = Field(min_length=1)
-    items: List[OrderItem] = Field(min_length=1)
+    customer_email: str = Field(min_length=3, max_length=255, pattern=EMAIL_PATTERN)
+    customer_address: str = Field(min_length=1, max_length=1000)
+    items: List[OrderItem] = Field(min_length=1, max_length=50)
 
     @field_validator("customer_name", "customer_phone", "customer_email", "customer_address", mode="before")
     @classmethod
@@ -59,3 +62,30 @@ class OrderCreate(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     status: Status
+
+
+class RegisterIn(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    email: str = Field(min_length=3, max_length=255, pattern=EMAIL_PATTERN)
+    # The upper cap stops very large inputs from being hashed.
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _strip_name(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _norm_email(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=1, max_length=255)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _norm_email(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v
