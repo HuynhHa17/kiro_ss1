@@ -1,0 +1,12 @@
+{
+  "name": "take-ownership",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "postinstall": "uv sync --project backend",
+    "dev": "npm run dev --workspace=frontend & uv run --project backend uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+    "seed": "uv run --project backend python backend/seed.py",
+    "test": "npm run test --workspace=frontend && uv run --project backend pytest backend/tests -v"
+  }
+}

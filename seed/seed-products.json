@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "name": "MacBook Pro 13 inch 2020",
+    "category": "Laptop",
+    "grade": "A",
+    "battery": 92,
+    "price": 18500000,
+    "stock": 3,
+    "description": "MacBook Pro 13 inch 2020, chip M1, RAM 8GB, SSD 256GB. Máy đẹp như mới, pin còn tốt.",
+    "photo": "macbook-pro-13.jpg"
+  },
+  {
+    "id": 2,
+    "name": "iPhone 13 Pro Max 256GB",
+    "category": "Phone",
+    "grade": "A",
+    "battery": 88,
+    "price": 14900000,
+    "stock": 5,
+    "description": "iPhone 13 Pro Max 256GB màu Graphite. Màn hình đẹp, camera sắc nét.",
+    "photo": "iphone-13-pro-max.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Samsung Galaxy S22 Ultra",
+    "category": "Phone",
+    "grade": "B",
+    "battery": 79,
+    "price": 9800000,
+    "stock": 4,
+    "description": "Samsung Galaxy S22 Ultra 256GB, có bút S-Pen. Vài vết xước nhỏ ở mặt lưng.",
+    "photo": "samsung-s22-ultra.jpg"
+  },
+  {
+    "id": 4,
+    "name": "iPad Pro 11 inch 2021",
+    "category": "Tablet",
+    "grade": "A",
+    "battery": 95,
+    "price": 16200000,
+    "stock": 2,
+    "description": "iPad Pro 11 inch 2021 chip M1, WiFi, 128GB. Máy đẹp, kèm Apple Pencil.",
+    "photo": "ipad-pro-11.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Dell XPS 13 9310",
+    "category": "Laptop",
+    "grade": "B",
+    "battery": 74,
+    "price": 13500000,
+    "stock": 2,
+    "description": "Dell XPS 13 9310, Core i7-1165G7, RAM 16GB, SSD 512GB. Vài vết xước nhỏ.",
+    "photo": "dell-xps-13.jpg"
+  },
+  {
+    "id": 6,
+    "name": "iPhone 12 128GB",
+    "category": "Phone",
+    "grade": "B",
+    "battery": 83,
+    "price": 7200000,
+    "stock": 7,
+    "description": "iPhone 12 128GB màu Blue. Thân máy có vài vết xước nhẹ, hoạt động tốt.",
+    "photo": "iphone-12.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Samsung Galaxy Tab S8",
+    "category": "Tablet",
+    "grade": "A",
+    "battery": 90,
+    "price": 11000000,
+    "stock": 3,
+    "description": "Samsung Galaxy Tab S8 WiFi 128GB. Máy đẹp như mới, kèm S-Pen.",
+    "photo": "samsung-tab-s8.jpg"
+  },
+  {
+    "id": 8,
+    "name": "Lenovo ThinkPad X1 Carbon Gen 9",
+    "category": "Laptop",
+    "grade": "C",
+    "battery": 61,
+    "price": 10500000,
+    "stock": 1,
+    "description": "ThinkPad X1 Carbon Gen 9, Core i5-1135G7, RAM 8GB, SSD 256GB. Vết xước rõ nhưng hoạt động ổn.",
+    "photo": "thinkpad-x1.jpg"
+  },
+  {
+    "id": 9,
+    "name": "AirPods Pro 2nd Gen",
+    "category": "Accessory",
+    "grade": "A",
+    "battery": 97,
+    "price": 3200000,
+    "stock": 10,
+    "description": "AirPods Pro 2nd Gen, hộp sạc MagSafe. Như mới, pin tốt.",
+    "photo": "airpods-pro-2.jpg"
+  },
+  {
+    "id": 10,
+    "name": "MacBook Air M2 2022",
+    "category": "Laptop",
+    "grade": "Parts",
+    "battery": 45,
+    "price": 8900000,
+    "stock": 0,
+    "description": "MacBook Air M2 2022, màn hình bị lỗi backlight. Phù hợp lấy linh kiện hoặc sửa chữa.",
+    "photo": "macbook-air-m2.jpg"
+  }
+]
