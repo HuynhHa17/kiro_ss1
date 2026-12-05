@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchProduct } from '../api/client'
 import { useCartStore } from '../store/cart'
-import { GradeBadge, SoldOutBadge } from '../components/Badges'
+import { SoldOutBadge } from '../components/Badges'
+import GradeStamp from '../components/GradeStamp'
 import BatteryBar from '../components/BatteryBar'
 import ProductImage from '../components/ProductImage'
 import QtyInput from '../components/QtyInput'
@@ -49,38 +50,38 @@ export default function ProductDetail() {
 
   return (
     <div className="container">
-      <Link to="/" className="muted small" style={{ textDecoration: 'none', fontWeight: 600 }}>← All devices</Link>
+      <Link to="/" className="back-link">Back to all devices</Link>
       <div className="detail" style={{ marginTop: 14 }}>
         <div className="photo">
           <ProductImage photo={product.photo} alt={product.name} />
         </div>
 
-        <div className="card stack" style={{ gap: 18 }}>
-          <div className="stack" style={{ gap: 10 }}>
-            <span className="muted small" style={{ fontWeight: 600 }}>{product.category}</span>
+        <div className="detail-info stack">
+          <div className="stack" style={{ gap: 8 }}>
+            <span className="muted small">{product.category}</span>
             <h1>{product.name}</h1>
-            <div className="row">
-              <GradeBadge grade={product.grade} />
-              {soldOut && <SoldOutBadge />}
-            </div>
+            {soldOut && <div><SoldOutBadge /></div>}
           </div>
 
           <div className="price">{formatPrice(product.price)}</div>
 
-          <div className="specs">
-            <div className="tile stack" style={{ gap: 6 }}>
-              <span className="muted small" style={{ fontWeight: 600 }}>Battery health</span>
+          <section className="report" aria-label="Inspection report">
+            <div className="report-row">
+              <GradeStamp grade={product.grade} size="lg" />
+              <div>
+                <strong>Grade {product.grade}: {grade.label}</strong>
+                <p className="muted small">{grade.meaning}</p>
+              </div>
+            </div>
+            <div className="report-row">
+              <span className="report-key">Battery health</span>
               <BatteryBar pct={product.battery} large />
             </div>
-            <div className="tile stack" style={{ gap: 6 }}>
-              <span className="muted small" style={{ fontWeight: 600 }}>In stock</span>
+            <div className="report-row">
+              <span className="report-key">In stock</span>
               <strong data-testid="stock">{soldOut ? 'Sold out' : `${product.stock} available`}</strong>
             </div>
-            <div className="tile stack" style={{ gap: 4, gridColumn: '1 / -1' }}>
-              <span className="muted small" style={{ fontWeight: 600 }}>Grade {product.grade} — {grade.label}</span>
-              <span className="small">{grade.meaning}</span>
-            </div>
-          </div>
+          </section>
 
           {product.description && <p className="muted">{product.description}</p>}
 
@@ -92,7 +93,7 @@ export default function ProductDetail() {
               </button>
             </div>
           )}
-          {inCart > 0 && <p className="small muted">{inCart} in your cart · <Link to="/cart">View cart</Link></p>}
+          {inCart > 0 && <p className="small muted">{inCart} in your cart. <Link to="/cart">View cart</Link></p>}
           {message && <p className="small" role="status" style={{ fontWeight: 600 }}>{message}</p>}
         </div>
       </div>

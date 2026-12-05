@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import api, { errorMessage } from '../api/client'
 import { useCartStore } from '../store/cart'
+import { useAuth } from '../hooks/useAuth'
 import OrderSummary from '../components/OrderSummary'
 import { validateCheckout, type CheckoutErrors, type CheckoutForm } from '../lib/validation'
 
@@ -18,9 +19,20 @@ export default function Checkout() {
   const clear = useCartStore((s) => s.clear)
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const { user, isGuest } = useAuth()
   const [form, setForm] = useState<CheckoutForm>({
     customer_name: '', customer_phone: '', customer_email: '', customer_address: '',
   })
+  // Fill name and email from the account once it has loaded, without overwriting typing.
+  const [prefilledFor, setPrefilledFor] = useState<number | null>(null)
+  if (user && prefilledFor !== user.id) {
+    setPrefilledFor(user.id)
+    setForm((f) => ({
+      ...f,
+      customer_name: f.customer_name || user.name,
+      customer_email: f.customer_email || user.email,
+    }))
+  }
   const [errors, setErrors] = useState<CheckoutErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -42,6 +54,7 @@ export default function Checkout() {
       })
       await qc.invalidateQueries({ queryKey: ['products'] })
       qc.invalidateQueries({ queryKey: ['orders'] })
+      qc.invalidateQueries({ queryKey: ['my-orders'] })
       qc.invalidateQueries({ queryKey: ['overview'] })
       navigate(`/order/${res.data.order_code}`, { replace: true })
       clear()
@@ -58,6 +71,11 @@ export default function Checkout() {
         <div>
           <h1>Checkout</h1>
           <p className="muted">Pay on delivery. We will call to confirm your order.</p>
+          {isGuest && (
+            <p className="muted small" style={{ marginTop: 4 }}>
+              Checking out as a guest. <Link to="/login?next=/checkout">Sign in</Link> to keep this order in your account.
+            </p>
+          )}
         </div>
       </div>
       <div className="two-col">

@@ -8,7 +8,7 @@ export function GradeBadge({ grade, showLabel = true }: { grade: string; showLab
   return (
     <span className="badge" style={tone(info.tone)} title={info.meaning}>
       Grade {grade}
-      {showLabel && <span style={{ fontWeight: 600 }}>· {info.label}</span>}
+      {showLabel && <span style={{ fontWeight: 600 }}>{info.label}</span>}
     </span>
   )
 }

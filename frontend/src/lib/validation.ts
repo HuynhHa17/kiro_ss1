@@ -46,3 +46,24 @@ export function validateProduct(f: ProductForm): ProductErrors {
   if (!isInt(f.stock)) e.stock = 'Stock must be a whole number, 0 or more.'
   return e
 }
+
+export interface AccountForm {
+  name: string
+  email: string
+  password: string
+}
+
+export type AccountErrors = Partial<Record<keyof AccountForm, string>>
+
+export const MIN_PASSWORD = 8
+
+/** `register` also checks the name and password length; sign-in only needs both fields filled. */
+export function validateAccount(f: AccountForm, mode: 'login' | 'register'): AccountErrors {
+  const e: AccountErrors = {}
+  if (mode === 'register' && !f.name.trim()) e.name = 'Enter your name.'
+  if (!f.email.trim()) e.email = 'Enter your email.'
+  else if (!EMAIL.test(f.email.trim())) e.email = 'Enter a valid email address.'
+  if (!f.password) e.password = 'Enter your password.'
+  else if (mode === 'register' && f.password.length < MIN_PASSWORD) e.password = `Use at least ${MIN_PASSWORD} characters.`
+  return e
+}

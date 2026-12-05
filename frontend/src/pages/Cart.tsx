@@ -37,7 +37,7 @@ export default function Cart() {
               <div className="mini"><ProductImage photo={product.photo} alt={product.name} /></div>
               <div>
                 <Link to={`/product/${product.id}`} style={{ fontWeight: 700, textDecoration: 'none' }}>{product.name}</Link>
-                <div className="muted small">Grade {product.grade} · {formatPrice(product.price)} each · {product.stock} in stock</div>
+                <div className="muted small">Grade {product.grade}, {formatPrice(product.price)} each, {product.stock} in stock</div>
               </div>
               <QtyInput value={quantity} max={product.stock} onChange={(n) => updateQty(product.id, n)} />
               <strong className="line-total" style={{ minWidth: 120, textAlign: 'right' }}>{formatPrice(product.price * quantity)}</strong>

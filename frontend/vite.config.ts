@@ -11,9 +11,11 @@ export default defineConfig({
   server: {
     port,
     strictPort: true,
+    // Keep the browser's Host header (changeOrigin: false): the API compares it with
+    // Origin to block cross-site writes, so it must see the address the browser used.
     proxy: {
-      '/api': apiUrl,
-      '/images': apiUrl,
+      '/api': { target: apiUrl, changeOrigin: false },
+      '/images': { target: apiUrl, changeOrigin: false },
     },
   },
   test: {
